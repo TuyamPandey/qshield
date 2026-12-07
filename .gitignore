@@ -13,3 +13,5 @@ build/
 Thumbs.db
 cbom.json
 *.html
+
+tools/

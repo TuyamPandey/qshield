@@ -5,7 +5,7 @@ from enum import StrEnum
 from typing import Any, Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 
 
 class CryptoAssetType(StrEnum):
@@ -65,7 +65,11 @@ class AlgorithmProperties(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     primitive: AlgorithmPrimitive
-    parameter_set_identifier: str | None = Field(default=None, alias="parameterSetIdentifier")
+    parameter_set_identifier: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("parameter_set_identifier", "parameterSetIdentifier"),
+        serialization_alias="parameterSetIdentifier",
+    )
     curve: str | None = None
     execution_environment: Literal[
         "software-plain-ram",
@@ -76,28 +80,71 @@ class AlgorithmProperties(BaseModel):
         "smartcard",
         "other",
         "unknown",
-    ] = Field(default="software-plain-ram", alias="executionEnvironment")
+    ] = Field(
+        default="software-plain-ram",
+        validation_alias=AliasChoices("execution_environment", "executionEnvironment"),
+        serialization_alias="executionEnvironment",
+    )
     mode: str | None = None
     padding: str | None = None
     classical_security_level: int | None = Field(
-        default=None, ge=0, alias="classicalSecurityLevel"
+        default=None,
+        ge=0,
+        validation_alias=AliasChoices("classical_security_level", "classicalSecurityLevel"),
+        serialization_alias="classicalSecurityLevel",
     )
     nist_quantum_security_level: int = Field(
-        default=0, ge=0, le=5, alias="nistQuantumSecurityLevel"
+        default=0,
+        ge=0,
+        le=5,
+        validation_alias=AliasChoices("nist_quantum_security_level", "nistQuantumSecurityLevel"),
+        serialization_alias="nistQuantumSecurityLevel",
     )
 
 
 class CertificateProperties(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
-    subject_name: str | None = Field(default=None, alias="subjectName")
-    issuer_name: str | None = Field(default=None, alias="issuerName")
-    not_valid_before: str | None = Field(default=None, alias="notValidBefore")
-    not_valid_after: str | None = Field(default=None, alias="notValidAfter")
-    signature_algorithm_ref: str | None = Field(default=None, alias="signatureAlgorithmRef")
-    subject_public_key_ref: str | None = Field(default=None, alias="subjectPublicKeyRef")
-    certificate_format: str | None = Field(default="X.509", alias="certificateFormat")
-    certificate_extension: str | None = Field(default=None, alias="certificateExtension")
+    subject_name: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("subject_name", "subjectName"),
+        serialization_alias="subjectName",
+    )
+    issuer_name: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("issuer_name", "issuerName"),
+        serialization_alias="issuerName",
+    )
+    not_valid_before: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("not_valid_before", "notValidBefore"),
+        serialization_alias="notValidBefore",
+    )
+    not_valid_after: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("not_valid_after", "notValidAfter"),
+        serialization_alias="notValidAfter",
+    )
+    signature_algorithm_ref: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("signature_algorithm_ref", "signatureAlgorithmRef"),
+        serialization_alias="signatureAlgorithmRef",
+    )
+    subject_public_key_ref: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("subject_public_key_ref", "subjectPublicKeyRef"),
+        serialization_alias="subjectPublicKeyRef",
+    )
+    certificate_format: str | None = Field(
+        default="X.509",
+        validation_alias=AliasChoices("certificate_format", "certificateFormat"),
+        serialization_alias="certificateFormat",
+    )
+    certificate_extension: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("certificate_extension", "certificateExtension"),
+        serialization_alias="certificateExtension",
+    )
 
 
 class ProtocolProperties(BaseModel):
@@ -133,18 +180,33 @@ class RelatedCryptoMaterialProperties(BaseModel):
 class CryptoProperties(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
-    asset_type: CryptoAssetType = Field(..., alias="assetType")
+    asset_type: CryptoAssetType = Field(
+        ...,
+        validation_alias=AliasChoices("asset_type", "assetType"),
+        serialization_alias="assetType",
+    )
     algorithm_properties: AlgorithmProperties | None = Field(
-        default=None, alias="algorithmProperties"
+        default=None,
+        validation_alias=AliasChoices("algorithm_properties", "algorithmProperties"),
+        serialization_alias="algorithmProperties",
     )
     certificate_properties: CertificateProperties | None = Field(
-        default=None, alias="certificateProperties"
+        default=None,
+        validation_alias=AliasChoices("certificate_properties", "certificateProperties"),
+        serialization_alias="certificateProperties",
     )
     protocol_properties: ProtocolProperties | None = Field(
-        default=None, alias="protocolProperties"
+        default=None,
+        validation_alias=AliasChoices("protocol_properties", "protocolProperties"),
+        serialization_alias="protocolProperties",
     )
     related_crypto_material_properties: RelatedCryptoMaterialProperties | None = Field(
-        default=None, alias="relatedCryptoMaterialProperties"
+        default=None,
+        validation_alias=AliasChoices(
+            "related_crypto_material_properties",
+            "relatedCryptoMaterialProperties",
+        ),
+        serialization_alias="relatedCryptoMaterialProperties",
     )
     oid: str | None = None
 
@@ -168,7 +230,11 @@ class EvidenceOccurrence(BaseModel):
     location: str = Field(..., min_length=1)
     line: int | None = Field(default=None, ge=1)
     symbol: str | None = None
-    additional_context: str | None = Field(default=None, alias="additionalContext")
+    additional_context: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("additional_context", "additionalContext"),
+        serialization_alias="additionalContext",
+    )
 
 
 class ComponentEvidence(BaseModel):
@@ -179,9 +245,18 @@ class CbomComponent(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     type: Literal["cryptographic-asset"] = "cryptographic-asset"
-    bom_ref: str = Field(..., alias="bom-ref", min_length=1)
+    bom_ref: str = Field(
+        ...,
+        min_length=1,
+        validation_alias=AliasChoices("bom_ref", "bom-ref"),
+        serialization_alias="bom-ref",
+    )
     name: str = Field(..., min_length=1)
-    crypto_properties: CryptoProperties = Field(..., alias="cryptoProperties")
+    crypto_properties: CryptoProperties = Field(
+        ...,
+        validation_alias=AliasChoices("crypto_properties", "cryptoProperties"),
+        serialization_alias="cryptoProperties",
+    )
     evidence: ComponentEvidence | None = None
     properties: list[PropertyItem] | None = None
 
@@ -206,11 +281,20 @@ class BomMetadata(BaseModel):
 class CbomDocument(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
-    bom_format: Literal["CycloneDX"] = Field(default="CycloneDX", alias="bomFormat")
-    spec_version: Literal["1.6"] = Field(default="1.6", alias="specVersion")
+    bom_format: Literal["CycloneDX"] = Field(
+        default="CycloneDX",
+        validation_alias=AliasChoices("bom_format", "bomFormat"),
+        serialization_alias="bomFormat",
+    )
+    spec_version: Literal["1.6"] = Field(
+        default="1.6",
+        validation_alias=AliasChoices("spec_version", "specVersion"),
+        serialization_alias="specVersion",
+    )
     serial_number: str = Field(
         default_factory=lambda: f"urn:uuid:{uuid4()}",
-        alias="serialNumber",
+        validation_alias=AliasChoices("serial_number", "serialNumber"),
+        serialization_alias="serialNumber",
         pattern=r"^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
     )
     version: int = Field(default=1, ge=1)
