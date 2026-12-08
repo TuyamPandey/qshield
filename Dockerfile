@@ -16,9 +16,5 @@ COPY src ./src
 RUN pip install --no-cache-dir . \
     && rm -rf /opt/qshield
 
-COPY entrypoint.sh /usr/local/bin/qshield-entrypoint.sh
-RUN sed -i 's/\r$//' /usr/local/bin/qshield-entrypoint.sh \
-    && chmod +x /usr/local/bin/qshield-entrypoint.sh
-
 WORKDIR /github/workspace
-ENTRYPOINT ["/usr/local/bin/qshield-entrypoint.sh"]
+ENTRYPOINT ["python3", "-m", "qshield.gha_entrypoint"]

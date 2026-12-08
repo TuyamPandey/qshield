@@ -12,6 +12,7 @@ from typer.testing import CliRunner
 
 from qshield.cli import app
 from qshield.exporters.github_actions import format_inline_annotations
+from qshield.gha_entrypoint import build_cli_args
 from qshield.models.cbom import (
     AlgorithmPrimitive,
     CertInPriority,
@@ -207,5 +208,23 @@ def test_offline_ed25519_license_switch_and_url_guard(
 
     with pytest.raises(LicenseVerificationError):
         verify_license_token(token[:-3] + "XYZ")
+
+
+def test_gha_entrypoint_parses_hyphenated_inputs() -> None:
+    args = build_cli_args(
+        {
+            "INPUT_TARGET": "services/payments",
+            "INPUT_POLICY-MODE": "label-bypass",
+            "INPUT_BYPASS-LABEL": "sec-approved",
+            "INPUT_EXCLUDE-NON-PROD": "true",
+            "INPUT_SARIF-OUT": "",
+        }
+    )
+    assert args[:3] == ["scan", "services/payments", "--github-actions"]
+    assert "--policy-mode" in args
+    assert args[args.index("--policy-mode") + 1] == "label-bypass"
+    assert args[args.index("--bypass-label") + 1] == "sec-approved"
+    assert "--exclude-non-prod" in args
+    assert "--sarif-out" not in args
 
 
