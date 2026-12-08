@@ -14,7 +14,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 DEFAULT_PUBLIC_KEY_HEX: str = ""
-DEFAULT_WAITLIST_URL: str = "https://github.com/qshield-security/qshield#tier-2-waitlist"
+DEFAULT_WAITLIST_URL: str = "[https://qshield-self.vercel.app/](https://qshield-self.vercel.app/)"
 _TOKEN_PREFIX = "QSL1"
 
 

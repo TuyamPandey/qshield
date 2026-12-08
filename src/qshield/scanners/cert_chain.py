@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import warnings
 from pathlib import Path
 
 from cryptography import x509
@@ -109,9 +110,12 @@ def _inspect_x509_obj(
     chain_index: int,
     scope: AssetScope,
 ) -> RawFinding:
-    algo_name, curve, key_bits, q_status, sev, guidance = _classify_public_key(
-        cert.public_key()
-    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        algo_name, curve, key_bits, q_status, sev, guidance = _classify_public_key(
+            cert.public_key()
+        )
+
     subject_str = cert.subject.rfc4514_string()
     issuer_str = cert.issuer.rfc4514_string()
     is_self_signed = subject_str == issuer_str
@@ -168,7 +172,9 @@ def scan_certificate_or_key_file(
     pem_certs = _PEM_CERT_RE.findall(raw_bytes)
     for idx, pem_block in enumerate(pem_certs):
         try:
-            cert = x509.load_pem_x509_certificate(pem_block)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)
+                cert = x509.load_pem_x509_certificate(pem_block)
             findings.append(_inspect_x509_obj(cert, relative_posix_path, idx, scope))
         except ValueError:
             continue
@@ -176,10 +182,14 @@ def scan_certificate_or_key_file(
     pem_keys = _PEM_PRIVKEY_RE.findall(raw_bytes)
     for key_block in pem_keys:
         try:
-            priv_obj = serialization.load_pem_private_key(key_block, password=None)
-            pub_obj = priv_obj.public_key()
-            del priv_obj
-            algo_name, curve, key_bits, q_status, sev, guidance = _classify_public_key(pub_obj)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)
+                priv_obj = serialization.load_pem_private_key(key_block, password=None)
+                pub_obj = priv_obj.public_key()
+                del priv_obj
+                algo_name, curve, key_bits, q_status, sev, guidance = (
+                    _classify_public_key(pub_obj)
+                )
             findings.append(
                 RawFinding(
                     rule_id="QS-PRIVKEY-METADATA",
@@ -219,7 +229,9 @@ def scan_certificate_or_key_file(
 
     if not pem_certs and not pem_keys and b"-----BEGIN" not in raw_bytes:
         try:
-            der_cert = x509.load_der_x509_certificate(raw_bytes)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)
+                der_cert = x509.load_der_x509_certificate(raw_bytes)
             findings.append(_inspect_x509_obj(der_cert, relative_posix_path, 0, scope))
         except ValueError:
             return findings
