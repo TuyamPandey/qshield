@@ -1,5 +1,5 @@
 name: "QShield PQC & CycloneDX 1.6 CBOM Scanner"
-description: "100% offline Post-Quantum Cryptography (PQC) AST scanner, CERT-In & Chrome 2027 CA checker, and CycloneDX 1.6 CBOM generator."
+description: "100% offline Post-Quantum Cryptography (PQC) AST scanner, Chrome 2027 CA checker, and CycloneDX 1.6 CBOM generator."
 author: "QShield Security"
 
 branding:
