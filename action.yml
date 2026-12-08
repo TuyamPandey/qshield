@@ -1,0 +1,57 @@
+name: "QShield PQC & CycloneDX 1.6 CBOM Scanner"
+description: "100% offline Post-Quantum Cryptography (PQC) AST scanner, CERT-In & Chrome 2027 CA checker, and CycloneDX 1.6 CBOM generator."
+author: "QShield Security"
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  target:
+    description: "Relative path inside the repository to scan."
+    required: false
+    default: "."
+  policy-mode:
+    description: "PR behavior: 'advisory' (non-blocking warnings), 'label-bypass', or 'strict'."
+    required: false
+    default: "advisory"
+  bypass-label:
+    description: "PR label name that confirms reviewer bypass when policy-mode is 'label-bypass'."
+    required: false
+    default: "pqc-bypass-approved"
+  cbom-out:
+    description: "Output path for CycloneDX 1.6 CBOM JSON."
+    required: false
+    default: "cbom.json"
+  report-out:
+    description: "Output path for Executive HTML Audit Report."
+    required: false
+    default: "qshield-audit-report.html"
+  sarif-out:
+    description: "Output path for OASIS SARIF 2.1.0 report (empty string to skip)."
+    required: false
+    default: "qshield.sarif"
+  exclude-non-prod:
+    description: "Set to 'true' to exclude test, mock, and fixture folders."
+    required: false
+    default: "false"
+  license-key:
+    description: "Optional offline QSL1 Enterprise/Tier-2 license key."
+    required: false
+    default: ""
+
+outputs:
+  readiness-grade:
+    description: "Overall PQC Readiness Grade (A through F)."
+  readiness-score:
+    description: "Numeric PQC Readiness Score (0 to 100)."
+  p1-count:
+    description: "Number of CERT-In Priority-1 immediate findings."
+  chrome-2027-blockers:
+    description: "Number of ECDSA P-256 CA certificates impacted by Chrome March 2027 distrust."
+  cbom-sha256:
+    description: "SHA-256 chain-of-custody digest of the generated CycloneDX 1.6 CBOM."
+
+runs:
+  using: "docker"
+  image: "Dockerfile"

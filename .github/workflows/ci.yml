@@ -1,0 +1,45 @@
+name: QShield CI & Action Self-Test
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Install dependencies
+        run: uv sync --frozen || uv sync
+      - name: Lint with Ruff
+        run: uv run ruff check .
+      - name: Type-check with Mypy
+        run: uv run mypy src tests
+      - name: Run Pytest suite
+        run: uv run pytest -v
+
+  test-docker-action:
+    runs-on: ubuntu-latest
+    needs: quality-gates
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run QShield Docker Action in Advisory Mode
+        id: qshield
+        uses: ./
+        with:
+          target: "."
+          policy-mode: "advisory"
+          exclude-non-prod: "true"
+      - name: Upload CBOM, HTML Report, and SARIF Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: qshield-compliance-pack
+          path: |
+            cbom.json
+            qshield-audit-report.html
+            qshield.sarif

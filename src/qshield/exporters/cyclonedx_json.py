@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -11,15 +12,25 @@ from referencing.jsonschema import DRAFT7
 from qshield.models.cbom import CbomDocument
 from qshield.security.sanitizer import assert_payload_is_secret_free
 
-_DEFAULT_SCHEMA_DIR = Path(__file__).resolve().parents[3] / "schemas"
-
 
 class CbomSchemaValidationError(ValueError):
     """Raised when generated CBOM JSON violates the official CycloneDX 1.6 JSON Schema."""
 
 
+def _resolve_schema_dir(explicit_dir: Path | None = None) -> Path:
+    if explicit_dir is not None:
+        return explicit_dir
+    env_dir = os.environ.get("QSHIELD_SCHEMA_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir)
+    bundled_dir = Path(__file__).resolve().parents[1] / "schemas"
+    if (bundled_dir / "bom-1.6.schema.json").is_file():
+        return bundled_dir
+    return Path(__file__).resolve().parents[3] / "schemas"
+
+
 def _build_offline_schema_validator(schema_dir: Path | None = None) -> Draft7Validator:
-    target_dir = schema_dir or _DEFAULT_SCHEMA_DIR
+    target_dir = _resolve_schema_dir(schema_dir)
     bom_path = target_dir / "bom-1.6.schema.json"
     spdx_path = target_dir / "spdx.schema.json"
     jsf_path = target_dir / "jsf-0.82.schema.json"

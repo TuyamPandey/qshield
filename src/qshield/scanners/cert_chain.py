@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import re
-import socket
-import ssl
 from pathlib import Path
 
 from cryptography import x509
@@ -175,7 +173,6 @@ def scan_certificate_or_key_file(
         except ValueError:
             continue
 
-    # Check private key blocks: extract metadata ONLY in RAM, discard raw bytes
     pem_keys = _PEM_PRIVKEY_RE.findall(raw_bytes)
     for key_block in pem_keys:
         try:
@@ -202,7 +199,6 @@ def scan_certificate_or_key_file(
                 )
             )
         except TypeError:
-            # Password-encrypted private key
             findings.append(
                 RawFinding(
                     rule_id="QS-PRIVKEY-ENCRYPTED",
@@ -221,7 +217,6 @@ def scan_certificate_or_key_file(
         except ValueError:
             continue
 
-    # Binary DER fallback when no PEM markers exist
     if not pem_certs and not pem_keys and b"-----BEGIN" not in raw_bytes:
         try:
             der_cert = x509.load_der_x509_certificate(raw_bytes)
@@ -249,49 +244,3 @@ def scan_encrypted_keystore_stub(
         sanitized_snippet="[OPAQUE BINARY KEYSTORE - CREDENTIALED AUDIT REQUIRED]",
         remediation_guidance="Inspect PKCS#12/JKS certificates for P-256 and RSA-2048 keys.",
     )
-
-
-def inspect_live_tls_endpoint(host: str, port: int = 443, timeout: float = 5.0) -> list[RawFinding]:
-    """Probe a live TLS endpoint for protocol version and leaf certificate readiness."""
-    findings: list[RawFinding] = []
-    ctx = ssl.create_default_context()
-    location = f"tls://{host}:{port}"
-
-    with (
-        socket.create_connection((host, port), timeout=timeout) as tcp_sock,
-        ctx.wrap_socket(tcp_sock, server_hostname=host) as tls_sock,
-    ):
-        tls_ver = tls_sock.version() or "unknown"
-        der_bytes = tls_sock.getpeercert(binary_form=True)
-
-        is_tls13 = tls_ver == "TLSv1.3"
-        findings.append(
-            RawFinding(
-                rule_id="QS-LIVE-TLS-PROTO",
-                algorithm_name=tls_ver,
-                asset_type=CryptoAssetType.PROTOCOL,
-                primitive=AlgorithmPrimitive.KEY_AGREE,
-                quantum_status=(
-                    QuantumReadinessStatus.INTERIM_CLASSICAL
-                    if is_tls13
-                    else QuantumReadinessStatus.QUANTUM_VULNERABLE
-                ),
-                severity=FindingSeverity.INFO if is_tls13 else FindingSeverity.HIGH,
-                file_path=location,
-                symbol="NegotiatedTLS",
-                sanitized_snippet=f"Negotiated protocol: {tls_ver}",
-                is_public_facing_hint=True,
-                remediation_guidance=(
-                    "Verify hybrid X25519MLKEM768 key share on TLS 1.3."
-                    if is_tls13
-                    else "Upgrade endpoint to TLS 1.3; hybrid ML-KEM requires TLS 1.3."
-                ),
-            )
-        )
-        if der_bytes:
-            cert = x509.load_der_x509_certificate(der_bytes)
-            findings.append(_inspect_x509_obj(cert, location, 0, AssetScope.PRODUCTION))
-
-    return findings
-
-
