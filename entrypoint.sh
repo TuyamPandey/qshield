@@ -19,7 +19,7 @@ set -- scan "$SCAN_TARGET" \
   --bypass-label "$BYPASS_LABEL"
 
 if [ -n "$SARIF_OUT" ]; then
-  set -- "@" --sarif-out "$SARIF_OUT"
+  set -- "$@" --sarif-out "$SARIF_OUT"
 fi
 
 if [ "$EXCLUDE_NON_PROD" = "true" ]; then
@@ -27,7 +27,7 @@ if [ "$EXCLUDE_NON_PROD" = "true" ]; then
 fi
 
 if [ -n "$WAITLIST_URL" ]; then
-  set -- "@" --waitlist-url "$WAITLIST_URL"
+  set -- "$@" --waitlist-url "$WAITLIST_URL"
 fi
 
 if [ -n "$LICENSE_KEY" ]; then
