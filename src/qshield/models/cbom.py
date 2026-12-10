@@ -264,7 +264,7 @@ class CbomComponent(BaseModel):
 class ToolComponent(BaseModel):
     type: Literal["application"] = "application"
     name: str = "qshield"
-    version: str = "0.1.0"
+    version: str = "0.2.0"
 
 
 class MetadataTools(BaseModel):
