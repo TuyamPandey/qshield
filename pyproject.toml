@@ -1,5 +1,5 @@
 [project]
-name = "qshield"
+name = "qshield-pqc"
 version = "0.2.0"
 description = "Zero-trust Post-Quantum Cryptography (PQC) discovery & CycloneDX 1.6 CBOM engine"
 readme = "README.md"
